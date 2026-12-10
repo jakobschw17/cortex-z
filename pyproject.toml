@@ -1,0 +1,26 @@
+[project]
+name = "cortex-z"
+version = "0.1.0"
+description = "Cortex-Z: Riemannian Skill-Manifold Steering & Onboard Proprioceptive Adaptation for Humanoid Behavioral Foundation Models"
+requires-python = ">=3.12"
+dependencies = [
+    "torch>=2.14.0",
+    "numpy>=2.0.0",
+    "scipy>=1.15.0",
+    "mujoco>=3.3.7",
+    "pydantic>=2.10.0",
+    "gymnasium>=1.1.0",
+    "huggingface-hub>=0.28.0",
+    "hf-transfer>=0.1.9",
+    "safetensors>=0.5.0",
+    "scikit-learn>=1.6.0",
+    "matplotlib>=3.9.0",
+    "seaborn>=0.13.0",
+    "pillow>=11.0.0",
+    "imageio>=2.36.0",
+    "imageio-ffmpeg>=0.5.1",
+    "pyyaml>=6.0.2",
+    "tqdm>=4.67.0",
+    "mujoco-warp>=4.1.0",
+    "warp-lang>=1.20.0",
+]

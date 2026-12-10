@@ -1,0 +1,34 @@
+# Python & virtualenvs
+.venv/
+__pycache__/
+*.pyc
+*.pyo
+.pytest_cache/
+
+# Heavy external assets, pretrained weights, checkpoints & raw MP4 videos
+models/
+external/
+checkpoints/
+videos/
+*.mp4
+*.safetensors
+*.hdf5
+*.pkl
+*.bak.json
+
+# Auto-generated local-path MuJoCo XMLs (rebuilt automatically at runtime)
+assets/*.xml
+
+# Legacy / exploratory pilot artifacts (full 5-seed publication outputs are tracked)
+results/*pilot*.json
+results/exp2_gauntlet_rl*.json
+figures/*pilot*.png
+figures/fig2b_*.png
+figures/fig3_*.png
+figures/fig4_*.png
+figures/fig_dirA_full5seed_filmstrip.png
+src/render_exp1_rescue.py
+
+# Logs & OS clutter
+MUJOCO_LOG.TXT
+.DS_Store

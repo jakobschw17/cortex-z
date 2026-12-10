@@ -83,52 +83,52 @@ def generate_architecture_diagram() -> Path:
     # Header banner
     ax.text(
         0.50, 0.955,
-        "CORTEX-Z: Riemannian Skill-Manifold Steering & Onboard Proprioceptive Adaptation",
+        "CORTEX-Z: Low-Dimensional Skill-Manifold Steering & Proprioceptive Adaptation",
         ha="center", va="top", fontsize=15.5, fontweight="bold", color="#f8fafc",
     )
     ax.text(
         0.50, 0.902,
-        "Frozen Unitree G1 29-DoF BFM-Zero (ICLR 2026)  •  429M Control Steps (1.72B Physics Steps) on RTX 5090  •  13,680+ Official CPU-STL Eval Episodes  •  1.16 ms Real-Time Loop",
+        "Frozen Unitree G1 29-DoF BFM-Zero (ICLR 2026)  •  429M GPU MJWarp Control Steps  •  13,680+ CPU-STL MuJoCo Eval Episodes  •  1.16 ms B=1 Inference",
         ha="center", va="top", fontsize=9.2, color="#94a3b8",
     )
 
     # Row 1 — Core Riemannian Pipeline (Left -> Center -> Right)
     draw_box(
         ax, 0.025, 0.50, 0.215, 0.33,
-        "1. Intrinsic Skill Geometry",
-        "13,127 BFM-Zero G1 Skills\n"
-        "on S²⁵⁵ (‖z‖₂ = √256 = 16)\n\n"
-        "Participation Ratio:\n"
+        "1. Skill Subspace Geometry",
+        "BFM-Zero G1 Hypersphere\n"
+        "S²⁵⁵ (‖z‖₂ = √256 = 16)\n\n"
+        "All 13,127 embeddings:\n"
         "PR = 25.0 / 256 (9.8%)\n\n"
-        "Orthonormal Submanifolds:\n"
-        "• U_K: Semantic Basis (K=8..64)\n"
-        "• P_K: Unsupervised SVD (0 labels)",
+        "Tangent Bases (K−1 eff. dim):\n"
+        "• U_K: Semantic Basis (7D..63D)\n"
+        "• P_K: 63-Skill Library SVD",
         fc="#111c33", ec="#38bdf8", title_color="#38bdf8",
     )
 
     draw_box(
         ax, 0.275, 0.50, 0.235, 0.33,
-        "2. Geodesic Tangent Policy",
-        "High-Level PPO on T_z_walk(S²⁵⁵)\n"
-        "u_t ∈ [-1, 1]^K  (K = 8D!)\n\n"
-        "Exact Exponential Map:\n"
-        "z_tgt = exp_{z_walk}(U_K u_t)\n"
+        "2. Tangent-Space PPO",
+        "High-Level Policy on T_z_walk(S²⁵⁵)\n"
+        "u_t ∈ [-1, 1]^K  (7D eff. for K=8)\n\n"
+        "Spherical Exponential Map:\n"
+        "z_tgt = exp_{z_walk}(Π(U_K u_t))\n"
         "z_t = SLERP(z_{t-1}, z_tgt, α)\n\n"
-        "Direction A Causal Proof:\n"
-        "U_8 beats R_8 by +342.6 IQM\n"
-        "(5/5 seeds, p < 1e-3)",
+        "Direction A Subspace Ablation:\n"
+        "U_8: +1126.3 ± 41.9 (5 seeds)\n"
+        "vs R_8: +801.6 ± 90.3",
         fc="#132238", ec="#a855f7", title_color="#c084fc",
     )
 
     draw_box(
         ax, 0.545, 0.50, 0.205, 0.33,
         "3. Frozen BFM-Zero Actor",
-        "Zero-Weight-Update BFM\n"
+        "Zero Weight Updates\n"
         "π_BFM(s_t, h_80ms, z_t)\n\n"
         "• 29-DoF PD Joint Targets\n"
         "• 50 Hz Closed-Loop Control\n"
-        "• Preserves Humanoid Priors\n\n"
-        "Hardware Safety Result:\n"
+        "• Preserves Motor Priors\n\n"
+        "Observed Safety Margin:\n"
         "0 Knee Self-Collisions\n"
         "(vs 77 in 29D JointRes)",
         fc="#11262d", ec="#14b8a6", title_color="#2dd4bf",
@@ -136,37 +136,37 @@ def generate_architecture_diagram() -> Path:
 
     draw_box(
         ax, 0.785, 0.50, 0.190, 0.33,
-        "4. Unitree G1 29-DoF",
+        "4. Unitree G1 (MuJoCo)",
         "Training: GPU MJWarp\n"
         "512 Parallel Worlds\n"
         "Single CUDA Graph\n"
         "475k Physics Steps/sec\n\n"
-        "Evaluation: Strict Official\n"
-        "CPU STL MuJoCo + Full\n"
-        "Sensor Noise & Latency",
+        "Eval: Official CPU STL\n"
+        "MuJoCo + Full Sensor\n"
+        "Noise & Latency (Sim)",
         fc="#1c1f33", ec="#f59e0b", title_color="#fbbf24",
     )
 
-    # Row 2 — Direction B (GPU DR + 100% Onboard Proprioceptive Forensics)
+    # Row 2 — Direction B (GPU DR + Proprioceptive Dynamics Estimation)
     draw_box(
         ax, 0.025, 0.09, 0.445, 0.32,
-        "Direction B-1: GPU Dynamics Randomization (U_8 + DR — #1 Overall)",
+        "Direction B-1: GPU Dynamics Randomization (U_8 + DR — Best Overall)",
         "Per-World Batched MJWarp Physics inside 1 CUDA Graph:\n"
         "• Floor Friction μ ∈ [0.18, 1.20]  • Torso Payload ∈ [0, 12 kg]  • 0–20 ms Action Lag\n"
-        "• Full-Sensor Encoder/IMU Noise  • Sudden Mid-Episode Surprise Shocks (step 40–220)\n"
-        "• STRICT HOLDOUT: left_knee_joint (idx 3) NEVER faulted during training (0/512 worlds)\n\n"
-        "Verified 5-Seed Result: Doubles 5-OOD Survival (26.7% → 52.8%), Mean All-7 IQM = +727.6 (#1)",
+        "• Sensor Noise & Mid-Episode Shocks (step 40–220)  • Simulated Exteroception\n"
+        "• Held-Out Joint: left_knee_joint (idx 3) excluded from training faults (0/512 worlds)\n\n"
+        "5-Seed Result: 5-OOD Survival 26.7% → 52.8% | All-7 Mean IQM = +733.4 ± 41.2",
         fc="#1b1430", ec="#a855f7", title_color="#d8b4fe",
     )
 
     draw_box(
         ax, 0.505, 0.09, 0.470, 0.32,
-        "Direction B-2: 1.16 ms Onboard Proprioceptive Forensics (AdaManifold E_φ)",
-        "25-Step (0.50 s) 100% Onboard Proprioception (ZERO Privileged State):\n"
+        "Direction B-2: Proprioceptive Dynamics Estimator (AdaManifold E_φ)",
+        "25-Step (0.50 s) Proprioception-Only Estimator (No privileged_state):\n"
         "• Decoupled 2-Branch Dilated 1D-CNN (separate optimizer_enc, zero critic interference)\n"
-        "• Permutation-Invariant Lagrangian Buckling Power:  P_buckle = max(−τ_norm · dq, 0)\n"
-        "• Localizes strictly unseen left-knee failure in ~300 ms (est_hL=0.41 vs intact est_hR=0.84)\n\n"
-        "Honest Mechanistic Finding: Hard geodesic β-clamping hurts acute shock recovery vs U_8 + DR",
+        "• Permutation-Invariant Buckling Power:  P_buckle = max(−τ_norm · dq, 0)\n"
+        "• Localizes unseen left-knee fault in ~300 ms (est_hL=0.41 vs intact est_hR=0.84)\n\n"
+        "Negative Ablation: Hard geodesic β-clamping underperforms unconstrained U_8 + DR",
         fc="#0e2620", ec="#22c55e", title_color="#4ade80",
     )
 
@@ -175,12 +175,12 @@ def generate_architecture_diagram() -> Path:
     for (x0, x1, col) in [(0.242, 0.273, "#38bdf8"), (0.512, 0.543, "#c084fc"), (0.752, 0.783, "#2dd4bf")]:
         ax.annotate("", xy=(x1, 0.665), xytext=(x0, 0.665), arrowprops=dict(color=col, **arrow_kw))
 
-    # Feedback arrow from G1 down to Onboard E_phi and up to Policy
+    # Feedback arrow from G1 down to E_phi and up to Policy
     ax.annotate(
         "", xy=(0.88, 0.415), xytext=(0.88, 0.495),
         arrowprops=dict(color="#4ade80", **arrow_kw),
     )
-    ax.text(0.892, 0.455, "50 Hz Onboard\nProprioception", fontsize=7.6, color="#86efac", va="center")
+    ax.text(0.892, 0.455, "50 Hz Proprioception\n(for E_φ)", fontsize=7.6, color="#86efac", va="center")
 
     ax.annotate(
         "", xy=(0.39, 0.495), xytext=(0.39, 0.415),
@@ -191,7 +191,7 @@ def generate_architecture_diagram() -> Path:
     # Footer badge strip
     ax.text(
         0.50, 0.025,
-        "Autonomous Agent-Driven Research  •  Independently Audited by Adversarial Robotics Reviewer (0 P0 Bugs)  •  Fully Open-Source & Reproducible",
+        "AI-Assisted Research Prototype (MuJoCo Simulation Only — No Physical Hardware Transfer Yet)  •  Open-Source Code, Data & Checkpoints",
         ha="center", va="bottom", fontsize=8.4, fontweight="bold", color="#64748b",
     )
 

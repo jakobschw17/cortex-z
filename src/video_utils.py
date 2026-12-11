@@ -76,7 +76,14 @@ def draw_hud(
     title = hud.get("title", "")
     status = hud.get("status", "")
     line2 = hud.get("metrics", "")
-    status_col = (80, 240, 140) if "ALIVE" in status or "OK" in status else (255, 95, 85)
+    if "ALIVE" in status or "OK" in status or "SPRINT" in status:
+        status_col = (80, 240, 140)
+    elif "DUCK" in status:
+        status_col = (255, 205, 65)
+    elif "RECOVER" in status:
+        status_col = (85, 220, 255)
+    else:
+        status_col = (255, 95, 85)
 
     draw.text((12, 6), title, fill=(245, 248, 255), font=font_title)
     if status:

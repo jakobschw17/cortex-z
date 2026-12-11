@@ -88,8 +88,8 @@ def generate_architecture_diagram() -> Path:
     )
     ax.text(
         0.50, 0.902,
-        "Frozen Unitree G1 29-DoF BFM-Zero (ICLR 2026)  •  429M GPU MJWarp Control Steps  •  13,680+ CPU-STL MuJoCo Eval Episodes  •  1.16 ms B=1 Inference",
-        ha="center", va="top", fontsize=9.2, color="#94a3b8",
+        "Frozen Unitree G1 29-DoF BFM-Zero (ICLR 2026)  •  647M GPU MJWarp Control Steps  •  18,480+ CPU-STL Eval Episodes  •  0.77–1.16 ms B=1 Loop",
+        ha="center", va="top", fontsize=9.1, color="#94a3b8",
     )
 
     # Row 1 — Core Riemannian Pipeline (Left -> Center -> Right)
@@ -147,27 +147,38 @@ def generate_architecture_diagram() -> Path:
         fc="#1c1f33", ec="#f59e0b", title_color="#fbbf24",
     )
 
-    # Row 2 — Direction B (GPU DR + Proprioceptive Dynamics Estimation)
+    # Row 2 — Direction B (Gauntlet DR/E_phi) + Task 2 (LiDAR Whole-Body Wipeout)
     draw_box(
-        ax, 0.025, 0.09, 0.445, 0.32,
-        "Direction B-1: GPU Dynamics Randomization (U_8 + DR — Best Overall)",
-        "Per-World Batched MJWarp Physics inside 1 CUDA Graph:\n"
-        "• Floor Friction μ ∈ [0.18, 1.20]  • Torso Payload ∈ [0, 12 kg]  • 0–20 ms Action Lag\n"
-        "• Sensor Noise & Mid-Episode Shocks (step 40–220)  • Simulated Exteroception\n"
-        "• Held-Out Joint: left_knee_joint (idx 3) excluded from training faults (0/512 worlds)\n\n"
-        "5-Seed Result: 5-OOD Survival 26.7% → 52.8% | All-7 Mean IQM = +733.4 ± 41.2",
+        ax, 0.025, 0.09, 0.305, 0.32,
+        "Task 1B: GPU Dynamics Randomization",
+        "Single-CUDA-Graph MJWarp (475k steps/s):\n"
+        "• μ ∈ [0.18, 1.20], Payload 0–12 kg, Lag\n"
+        "• Left Knee (idx 3) Held Out (0/512)\n"
+        "• U_8 + DR: 5-OOD Surv 26.7% → 52.8%\n"
+        "• All-7 IQM: +733.4 ± 41.2 (5 seeds)",
         fc="#1b1430", ec="#a855f7", title_color="#d8b4fe",
     )
 
     draw_box(
-        ax, 0.505, 0.09, 0.470, 0.32,
-        "Direction B-2: Proprioceptive Dynamics Estimator (AdaManifold E_φ)",
-        "25-Step (0.50 s) Proprioception-Only Estimator (No privileged_state):\n"
-        "• Decoupled 2-Branch Dilated 1D-CNN (separate optimizer_enc, zero critic interference)\n"
-        "• Permutation-Invariant Buckling Power:  P_buckle = max(−τ_norm · dq, 0)\n"
-        "• Localizes unseen left-knee fault in ~300 ms (est_hL=0.41 vs intact est_hR=0.84)\n\n"
-        "Negative Ablation: Hard geodesic β-clamping underperforms unconstrained U_8 + DR",
+        ax, 0.348, 0.09, 0.305, 0.32,
+        "Task 1B: Proprioceptive E_φ Ablation",
+        "0.50 s Proprioception-Only 1D-CNN:\n"
+        "• P_buckle = max(−τ_norm · dq, 0)\n"
+        "• Localizes unseen left knee (~300 ms)\n"
+        "• Negative Result: Hard β-clamping\n"
+        "  underperforms unconstrained U_8 + DR",
         fc="#0e2620", ec="#22c55e", title_color="#4ade80",
+    )
+
+    draw_box(
+        ax, 0.671, 0.09, 0.304, 0.32,
+        "Task 2: LiDAR Whole-Body Wipeout",
+        "32-Ray Dual-Ring LiDAR (Zero Obst. Coords):\n"
+        "• Pillars + Limbo Beams + 4-Pose Get-Up\n"
+        "• 63-Skill SVD P_16: #1 All-5 (+679.9)\n"
+        "• P_16 + DR: 100% 4-Pose Get-Up, 0 Limbo\n"
+        "  Knee Self-Collisions (vs 381 JointRes)",
+        fc="#1c182e", ec="#f59e0b", title_color="#fbbf24",
     )
 
     # Arrows connecting Row 1
@@ -175,18 +186,24 @@ def generate_architecture_diagram() -> Path:
     for (x0, x1, col) in [(0.242, 0.273, "#38bdf8"), (0.512, 0.543, "#c084fc"), (0.752, 0.783, "#2dd4bf")]:
         ax.annotate("", xy=(x1, 0.665), xytext=(x0, 0.665), arrowprops=dict(color=col, **arrow_kw))
 
-    # Feedback arrow from G1 down to E_phi and up to Policy
+    # Feedback arrows connecting Row 1 <-> Row 2
     ax.annotate(
-        "", xy=(0.88, 0.415), xytext=(0.88, 0.495),
-        arrowprops=dict(color="#4ade80", **arrow_kw),
+        "", xy=(0.825, 0.415), xytext=(0.825, 0.495),
+        arrowprops=dict(color="#fbbf24", **arrow_kw),
     )
-    ax.text(0.892, 0.455, "50 Hz Proprioception\n(for E_φ)", fontsize=7.6, color="#86efac", va="center")
+    ax.text(0.836, 0.455, "32-Ray LiDAR +\nProprioception", fontsize=7.4, color="#fde68a", va="center")
 
     ax.annotate(
-        "", xy=(0.39, 0.495), xytext=(0.39, 0.415),
+        "", xy=(0.500, 0.415), xytext=(0.500, 0.495),
+        arrowprops=dict(color="#4ade80", **arrow_kw),
+    )
+    ax.text(0.511, 0.455, "50 Hz Proprio.\n(E_φ)", fontsize=7.4, color="#86efac", va="center")
+
+    ax.annotate(
+        "", xy=(0.355, 0.495), xytext=(0.240, 0.415),
         arrowprops=dict(color="#c084fc", ls="--", **arrow_kw),
     )
-    ax.text(0.402, 0.455, "DR Robustness\n(No β-Clamp)", fontsize=7.6, color="#d8b4fe", va="center")
+    ax.text(0.185, 0.455, "GPU DR\nRobustness", fontsize=7.4, color="#d8b4fe", va="center")
 
     # Footer badge strip
     ax.text(
@@ -207,7 +224,15 @@ def generate_architecture_diagram() -> Path:
 # 2. High-Quality 2-Pass Palette GIF Conversion from Verified HD MP4s
 # ---------------------------------------------------------------------------
 
-def mp4_to_crisp_gif(src_mp4: Path, dst_gif: Path, fps: int = 10, width: int = 680, max_s: float = 7.8, max_colors: int = 96) -> None:
+def mp4_to_crisp_gif(
+    src_mp4: Path,
+    dst_gif: Path,
+    fps: int = 10,
+    width: int = 680,
+    max_s: float = 7.8,
+    max_colors: int = 96,
+    stats_mode: str = "diff",
+) -> None:
     """Convert a side-by-side HD MP4 to a crisp, GitHub-Camo-safe (<5 MB) GIF using 2-pass palettegen."""
     assert src_mp4.exists(), f"Missing source video: {src_mp4}"
     with tempfile.TemporaryDirectory() as td:
@@ -215,12 +240,12 @@ def mp4_to_crisp_gif(src_mp4: Path, dst_gif: Path, fps: int = 10, width: int = 6
         vf_base = f"fps={fps},scale={width}:-1:flags=lanczos"
         cmd1 = [
             "ffmpeg", "-y", "-v", "error", "-t", str(max_s), "-i", str(src_mp4),
-            "-vf", f"{vf_base},palettegen=max_colors={max_colors}:stats_mode=diff",
+            "-vf", f"{vf_base},palettegen=max_colors={max_colors}:stats_mode={stats_mode}",
             str(pal),
         ]
         cmd2 = [
             "ffmpeg", "-y", "-v", "error", "-t", str(max_s), "-i", str(src_mp4), "-i", str(pal),
-            "-lavfi", f"{vf_base} [x]; [x][1:v] paletteuse=dither=bayer:bayer_scale=5:diff_mode=rectangle",
+            "-lavfi", f"{vf_base} [x]; [x][1:v] paletteuse=dither=bayer:bayer_scale=4:diff_mode=rectangle",
             str(dst_gif),
         ]
         subprocess.run(cmd1, check=True)
@@ -407,12 +432,33 @@ def render_live_telemetry_gif(dst_gif: Path, n_steps: int = 340, stride: int = 3
         mp4_to_crisp_gif(tmp_mp4, dst_gif, fps=10, width=780, max_s=8.5, max_colors=96)
 
 
+def generate_wipeout_gifs() -> None:
+    """Generate compact (<5 MB) GitHub-safe animated GIFs for Task 2 Whole-Body Wipeout."""
+    mp4_to_crisp_gif(
+        VIDEOS_DIR / "wipeout_full5seed_rand16_vs_hero.mp4",
+        MEDIA_DIR / "demo_wipeout_rand16_vs_hero.gif",
+        fps=9, width=580, max_s=8.6, max_colors=96, stats_mode="full",
+    )
+    mp4_to_crisp_gif(
+        VIDEOS_DIR / "wipeout_full5seed_getup_blind_vs_hero.mp4",
+        MEDIA_DIR / "demo_wipeout_getup.gif",
+        fps=10, width=640, max_s=7.6, max_colors=96, stats_mode="full",
+    )
+    mp4_to_crisp_gif(
+        VIDEOS_DIR / "wipeout_full5seed_jointres_vs_hero.mp4",
+        MEDIA_DIR / "demo_wipeout_jointres_vs_hero.gif",
+        fps=9, width=580, max_s=8.6, max_colors=96, stats_mode="full",
+    )
+
+
 def main():
     generate_architecture_diagram()
     mp4_to_crisp_gif(VIDEOS_DIR / "dirA_full5seed_rand8_vs_u8.mp4", MEDIA_DIR / "demo_rand8_vs_u8.gif", fps=10, width=640, max_s=7.2, max_colors=80)
     mp4_to_crisp_gif(VIDEOS_DIR / "dirA_full5seed_jointres_vs_u8.mp4", MEDIA_DIR / "demo_jointres_vs_u8.gif", fps=10, width=640, max_s=7.2, max_colors=80)
     mp4_to_crisp_gif(VIDEOS_DIR / "dirB_full5seed_mid_shock_dirA_vs_u8dr.mp4", MEDIA_DIR / "demo_mid_shock_dirA_vs_u8dr.gif", fps=10, width=600, max_s=7.4, max_colors=80)
     render_live_telemetry_gif(MEDIA_DIR / "demo_live_onboard_telemetry.gif", n_steps=340, stride=4)
+    if (VIDEOS_DIR / "wipeout_full5seed_rand16_vs_hero.mp4").exists():
+        generate_wipeout_gifs()
     print("\nAll flagship GitHub media generated successfully!")
 
 
